@@ -7,15 +7,16 @@
 cspearman(
   dataset,
   formula,
-  plot = TRUE,
+  plot = FALSE,
   min_group_size = 3,
   method = "average",
   max_index_sample = NULL,
   automatic_encoding = FALSE,
   na_removal = FALSE,
   grouping_stat = TRUE,
-  dissimilarity = TRUE,
-  t_test = TRUE
+  dissimilarity = FALSE,
+  t_test = TRUE,
+  wcor = NULL
 )
 }
 \arguments{
@@ -40,6 +41,8 @@ cspearman(
 \item{dissimilarity}{If TRUE, default, the dissimilarity is displayed.}
 
 \item{t_test}{If TRUE, statistical significance using the t-student distribution is performed.}
+
+\item{wcor}{vector of weights for each column; if NULL, weights will be equal.}
 }
 \value{
 According to the option chosen in formula, with "index" the Spearman matrix will be printed; instead, by specifying variables, the Spearman correlations matrix or matrices (two or more) between each pair of groups and, optionally, the plot or plots (two or more) will be printed.
@@ -56,16 +59,19 @@ If "index" is selected with variables, only correlations between rows are calcul
 table(CO2$Plant)
 
 cspearman(CO2, ~Plant, 
-   plot = TRUE, 
-   grouping_stat = 'median', 
-   automatic_encoding = TRUE)
+   plot = FALSE, 
+   grouping_stat = TRUE, 
+   automatic_encoding = TRUE, wcor = c(1,2,3,5,10), dissimilarity = FALSE)
 
 # Example with the airquality dataset
 
 summary(airquality)
-
+ 
 cspearman(airquality, ~index, 
-   plot = TRUE, 
+   plot = FALSE, 
    na_removal = TRUE, 
-   max_index_sample = 40)
+   max_index_sample = 40,
+   dissimilarity = TRUE,
+   t_test = FALSE)
+   
 }

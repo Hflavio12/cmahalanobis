@@ -7,15 +7,16 @@
 ckendall(
   dataset,
   formula,
-  plot = TRUE,
+  plot = FALSE,
   min_group_size = 3,
   method = "average",
   max_index_sample = NULL,
   automatic_encoding = FALSE,
   na_removal = FALSE,
   grouping_stat = TRUE,
-  dissimilarity = TRUE,
-  z_test = TRUE
+  dissimilarity = FALSE,
+  z_test = TRUE,
+  wcor = NULL
 )
 }
 \arguments{
@@ -40,6 +41,8 @@ ckendall(
 \item{dissimilarity}{If TRUE, default, the dissimilarity is displayed.}
 
 \item{z_test}{If TRUE, statistical significance using the standard normal distribution is performed.}
+
+\item{wcor}{vector of weights for each column; if NULL, weights will be equal.}
 }
 \value{
 According to the option chosen in formula, with "index" the Kendall matrix will be printed; instead, by specifying variables, the Kendall correlations matrix or matrices (two or more) between each pair of groups and, optionally, the plot or plots (two or more) will be printed.
@@ -48,7 +51,7 @@ According to the option chosen in formula, with "index" the Kendall matrix will 
 This function takes a dataframe and a variable or variables (two or more) in input, and returns a matrix or matrices (two or more) with the Kendall correlation or dissimilarity about the factors inside them. You can also select "index" to calculate this statistic between each row.
 }
 \note{
-If "index" is selected with variables, only correlations between rows are calculated. Therefore, this snippet: "ckendall(mtcars, ~am + carb + index)" will print correlations only considering "index". Optionally, rows with NA values can be omitted and negative values are transformed in 0.
+If "index" is selected with variables, only correlations between rows are calculated. Therefore, this snippet: "ckendall(mtcars, ~am + carb + index)" will print correlations only considering "index". Optionally, rows with NA values can be omitted.
 }
 \examples{
 # Example with the CO2 dataset
@@ -56,17 +59,20 @@ If "index" is selected with variables, only correlations between rows are calcul
 table(CO2$Plant)
 
 ckendall(CO2, ~Plant, 
-   plot = TRUE, 
-   grouping_stat = 'median', 
-   automatic_encoding = TRUE)
+   plot = FALSE, 
+   grouping_stat = TRUE, 
+   automatic_encoding = TRUE, dissimilarity = FALSE
+   , wcor = rep(1,5))
 
 # Example with the airquality dataset
 
 summary(airquality)
 
 ckendall(airquality, ~index, 
-   plot = TRUE, 
+   plot = FALSE, 
    na_removal = TRUE, 
-   max_index_sample = 40)
+   max_index_sample = 40,
+   dissimilarity = TRUE,
+   z_test = FALSE)
    
 }

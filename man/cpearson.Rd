@@ -7,15 +7,16 @@
 cpearson(
   dataset,
   formula,
-  plot = TRUE,
+  plot = FALSE,
   min_group_size = 3,
   method = "average",
   max_index_sample = NULL,
   automatic_encoding = FALSE,
   na_removal = FALSE,
   grouping_stat = TRUE,
-  dissimilarity = TRUE,
-  t_test = TRUE
+  dissimilarity = FALSE,
+  t_test = FALSE,
+  wcor = NULL
 )
 }
 \arguments{
@@ -40,6 +41,8 @@ cpearson(
 \item{dissimilarity}{If TRUE, default, the dissimilarity Pearson's R is displayed.}
 
 \item{t_test}{If TRUE, statistical significance using the t-student distribution is performed.}
+
+\item{wcor}{vector of weights for each column; if NULL, weights will be equal.}
 }
 \value{
 According to the option chosen in formula, with "index" the Pearson' R matrix will be printed; instead, by specifying variables, the Pearson correlations matrix or matrices (two or more) between each pair of groups and, optionally, the plot or plots (two or more) will be printed.
@@ -48,7 +51,7 @@ According to the option chosen in formula, with "index" the Pearson' R matrix wi
 This function takes a dataframe and a variable or variables (two or more) in input, and returns a matrix or matrices (two or more) with the Pearson correlation or dissimilarity about the factors inside them. You can also select "index" to calculate this statistic between each row.
 }
 \note{
-If "index" is selected with variables, only correlations between rows are calculated. Therefore, this snippet: "cpearson(mtcars, ~am + carb + index)" will print correlations only considering "index". Optionally, rows with NA values can be omitted and negative values are transformed in 0.
+If "index" is selected with variables, only correlations between rows are calculated. Therefore, this snippet: "cpearson(mtcars, ~am + carb + index)" will print correlations only considering "index". Optionally, rows with NA values can be omitted.
 }
 \examples{
 # Example with the CO2 dataset
@@ -56,8 +59,8 @@ If "index" is selected with variables, only correlations between rows are calcul
 table(CO2$Plant)
 
 cpearson(CO2, ~Plant, 
-   plot = TRUE, 
-   grouping_stat = 'median', 
+   plot = FALSE, 
+   grouping_stat = TRUE, 
    automatic_encoding = TRUE)
 
 # Example with the airquality dataset
@@ -65,7 +68,10 @@ cpearson(CO2, ~Plant,
 summary(airquality)
 
 cpearson(airquality, ~index, 
-   plot = TRUE, 
+   plot = FALSE, 
    na_removal = TRUE, 
-   max_index_sample = 40)
+   max_index_sample = 40,
+   dissimilarity = TRUE,
+   t_test = FALSE)
+   
 }

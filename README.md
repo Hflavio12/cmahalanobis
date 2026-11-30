@@ -10,7 +10,7 @@
 
 ## Computing distance measures in dataframes
 
-**cmahalanobis** is an R package providing several functions to calculate 13 distance measures for factors and for observations with the corresponding pvalues. This package offers several functionalities, including plotting dendrograms if desired, the selection of a specified number of observations and options such as the number of permutations and bootstraps samples for pvalues.
+**cmahalanobis** is an R package providing several functions to calculate 16 distance measures for factors and for observations with the corresponding pvalues. This package offers several functionalities, including plotting dendrograms if desired, the selection of a specified number of observations and options such as the number of permutations and bootstraps samples for pvalues.
 Finally, each distance measures has a function that generate a comprehensive report of distances and p-values in a Microsoft Word’s document. 
 
 ---
@@ -28,7 +28,7 @@ remotes::install_github('Hflavio12/cmahalanobis')
 
 ## Overview
 
-### Distance measures calculation (13 functions)
+### Distance measures calculation (16 functions)
 
 | Function | Purpose |
 |----------|--------|
@@ -105,6 +105,14 @@ cbraycurtis(survey, ~Smoke,
             na_removal = TRUE, 
             automatic_encoding = TRUE)
             
+# Now the weighted median, weights for each column
+cbraycurtis(survey, ~Smoke, 
+             plot = TRUE, 
+             grouping_stat = 'Weighted mean', 
+             na_removal = TRUE, 
+             automatic_encoding = TRUE, 
+             w = c(1,3,4,7,8,3,2,1,2,3,4,8))
+            
 # Here we calculate the Mahalanobis distance between observations, printing p-values based on chi-squared distribution and using 'centroid' as agglomeration method
 cmahalanobis(survey, ~index, 
               plot = TRUE, 
@@ -114,6 +122,11 @@ cmahalanobis(survey, ~index,
               automatic_encoding = TRUE)
 
 
+# Pearson correlation between each factor of iris
+cpearson(iris, formula = ~Species, automatic_encoding = TRUE, t_test = TRUE)
+
+# Kendall correlation between each factor of Plant
+cspearman(CO2, formula = ~Plant, automatic_encoding = FALSE, t_test = TRUE)
 ```
 
 ### pvalues

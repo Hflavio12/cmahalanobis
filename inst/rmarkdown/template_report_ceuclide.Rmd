@@ -10,7 +10,7 @@ params:
 # Assuming R Markdown package is installed
 
 ceuclide <- function(dataset, formula, plot = TRUE, 
-                     min_group_size = 3, method = "average", max_index_sample = NULL, automatic_encoding = FALSE, na_removal = FALSE, grouping_stat = 'mean') {
+                     min_group_size = 3, method = "average", max_index_sample = NULL, automatic_encoding = FALSE, na_removal = FALSE, grouping_stat = 'mean', w = NULL) {
   
   if (!is.data.frame(dataset))
     stop("The input must be a data frame.")
@@ -29,8 +29,8 @@ ceuclide <- function(dataset, formula, plot = TRUE,
     message("max_index_sample is total when we specify grouping_vars")
   }
   
-  if (grouping_stat != 'median' && grouping_stat != 'mean' && grouping_stat != 'SDS') {
-    stop("grouping_stat must be 'median', 'mean' or 'SDS'")
+  if (grouping_stat != 'median' && grouping_stat != 'mean' && grouping_stat != 'SDS' && grouping_stat != 'Weighted mean' && grouping_stat != 'Weighted sd' && grouping_stat != 'Weighted median') {
+    stop("grouping_stat must be 'median', 'Weighted mean', ''Weighted sd', 'Weighted median', 'mean' or 'SDS'")
   }
   
   if (("index" %in% grouping_vars) && !missing(grouping_stat)) {
@@ -79,7 +79,13 @@ ceuclide <- function(dataset, formula, plot = TRUE,
     # In this case, grouping is performed for each row (i.e., each observation is its own group).
     # Predictors are all variables except for "index".
     predictors <- setdiff(names(dataset_imputed)[numeric_cols], "index")
-    data_for_dist <- as.matrix(dataset_imputed[, predictors])
+    
+    if (!is.null(w)) {
+      vect <- w / sum(w)
+      data_for_dist <- sweep(as.matrix(dataset_imputed[, predictors]), 2, vect, "*")
+    } else {
+      data_for_dist <- as.matrix(dataset_imputed[, predictors])
+    }
     
     D2 <- dist(data_for_dist, method = 'euclidean')
     
@@ -124,7 +130,7 @@ ceuclide <- function(dataset, formula, plot = TRUE,
       
       means <-  lapply(valid_groups, function(dt_group) {
         num_cols <- dt_group[sapply(dt_group, is.numeric)]
-        colMeans(num_cols)
+        colMeans2(as.matrix(num_cols))
       })
       
       distances <- matrix(0, nrow = n, ncol = n)
@@ -269,13 +275,167 @@ ceuclide <- function(dataset, formula, plot = TRUE,
         }
       }
       
+    } else if (grouping_stat == "Weighted mean") {
+      weighted_means <-  lapply(valid_groups, function(dt_group) {
+        num_cols <- dt_group[sapply(dt_group, is.numeric)]
+        w_used <- w / sum(w)
+        m <- sweep(as.matrix(num_cols), 2, w_used, "*")
+        colMeans(m)
+      })
+      
+      distances <- matrix(0, nrow = n, ncol = n)
+      rownames(distances) <- colnames(distances) <- group_names
+      for (i in 1:n) {
+        for (j in 1:n) {
+          if (i == j) next
+          weighted_means_i <- weighted_means[[i]]
+          weighted_means_j <- weighted_means[[j]]
+          
+          dissimilarity <- sqrt(sum2((weighted_means_i - weighted_means_j))^2)  
+          
+          distances[i, j] <- round(dissimilarity, digits = 7)
+          distances[j, i] <- distances[i, j]
+        }
+      }
+      
+      if (plot) {
+        dist_obj <- as.dist(distances)
+        if (attr(dist_obj, "Size") > 2) {
+          op <- par(mfrow = c(3,3))
+          hc <- hclust(as.dist(dist_obj), method = 'ward.D')
+          print(hc)
+          hc1 <- hclust(as.dist(dist_obj), method = 'ward.D2')
+          print(hc1[["labels"]])
+          hc2 <- hclust(as.dist(dist_obj), method = 'single')
+          hc3 <- hclust(as.dist(dist_obj), method = 'complete')
+          hc4 <- hclust(as.dist(dist_obj), method = 'average')
+          hc5 <- hclust(as.dist(dist_obj), method = 'mcquitty')
+          hc6 <- hclust(as.dist(dist_obj), method = 'median')
+          hc7 <- hclust(as.dist(dist_obj), method = 'centroid')
+          plot(hc, main = " ")
+          plot(hc1, main = " ")
+          plot(hc2, main = " ")
+          plot(hc3, main = " ")
+          plot(hc4, main = " ")
+          plot(hc5, main = " ")
+          plot(hc6, main = " ")
+          plot(hc7, main = " ")
+          mtext(paste("Dendrograms on weighted mean values of groups in", grouping_var, "with various agglomeration methods using ceuclide"), side = 3, line = -2, outer = TRUE, cex = 1, font = 2)
+          par(mfrow = c(1,1))
+        } else {
+          message(paste("Skipping plot for", grouping_var, "not enough items to cluster"))
+        }
+      }
+    } else if (grouping_stat == "Weighted sd") {
+      weighted_sds <-  lapply(valid_groups, function(dt_group) {
+        num_cols <- dt_group[sapply(dt_group, is.numeric)]
+        w_used <- w / sum(w)
+        m <- sweep(as.matrix(num_cols), 2, w_used, "*")
+        colSds(m)
+      })
+      
+      distances <- matrix(0, nrow = n, ncol = n)
+      rownames(distances) <- colnames(distances) <- group_names
+      for (i in 1:n) {
+        for (j in 1:n) {
+          if (i == j) next
+          weighted_sds_i <- weighted_sds[[i]]
+          weighted_sds_j <- weighted_sds[[j]]
+          
+          dissimilarity <- sqrt(sum2((weighted_sds_i - weighted_sds_j))^2)  
+          
+          distances[i, j] <- round(dissimilarity, digits = 7)
+          distances[j, i] <- distances[i, j]
+        }
+      }
+      
+      if (plot) {
+        dist_obj <- as.dist(distances)
+        if (attr(dist_obj, "Size") > 2) {
+          op <- par(mfrow = c(3,3))
+          hc <- hclust(as.dist(dist_obj), method = 'ward.D')
+          print(hc)
+          hc1 <- hclust(as.dist(dist_obj), method = 'ward.D2')
+          print(hc1[["labels"]])
+          hc2 <- hclust(as.dist(dist_obj), method = 'single')
+          hc3 <- hclust(as.dist(dist_obj), method = 'complete')
+          hc4 <- hclust(as.dist(dist_obj), method = 'average')
+          hc5 <- hclust(as.dist(dist_obj), method = 'mcquitty')
+          hc6 <- hclust(as.dist(dist_obj), method = 'median')
+          hc7 <- hclust(as.dist(dist_obj), method = 'centroid')
+          plot(hc, main = " ")
+          plot(hc1, main = " ")
+          plot(hc2, main = " ")
+          plot(hc3, main = " ")
+          plot(hc4, main = " ")
+          plot(hc5, main = " ")
+          plot(hc6, main = " ")
+          plot(hc7, main = " ")
+          mtext(paste("Dendrograms on weighted sd values of groups in", grouping_var, "with various agglomeration methods using ceuclide"), side = 3, line = -2, outer = TRUE, cex = 1, font = 2)
+          par(mfrow = c(1,1))
+        } else {
+          message(paste("Skipping plot for", grouping_var, "not enough items to cluster"))
+        }
+      }
+    } else if (grouping_stat == "Weighted median") {
+      weighted_medians <-  lapply(valid_groups, function(dt_group) {
+        num_cols <- dt_group[sapply(dt_group, is.numeric)]
+        w_used <- w / sum(w)
+        m <- sweep(as.matrix(num_cols), 2, w_used, "*")
+        colMedians(m)
+      })
+      
+      distances <- matrix(0, nrow = n, ncol = n)
+      rownames(distances) <- colnames(distances) <- group_names
+      for (i in 1:n) {
+        for (j in 1:n) {
+          if (i == j) next
+          weighted_medians_i <- weighted_medians[[i]]
+          weighted_medians_j <- weighted_medians[[j]]
+          
+          dissimilarity <- sqrt(sum2((weighted_medians_i - weighted_medians_j))^2)  
+          
+          distances[i, j] <- round(dissimilarity, digits = 7)
+          distances[j, i] <- distances[i, j]
+        }
+      }
+      
+      if (plot) {
+        dist_obj <- as.dist(distances)
+        if (attr(dist_obj, "Size") > 2) {
+          op <- par(mfrow = c(3,3))
+          hc <- hclust(as.dist(dist_obj), method = 'ward.D')
+          print(hc)
+          hc1 <- hclust(as.dist(dist_obj), method = 'ward.D2')
+          print(hc1[["labels"]])
+          hc2 <- hclust(as.dist(dist_obj), method = 'single')
+          hc3 <- hclust(as.dist(dist_obj), method = 'complete')
+          hc4 <- hclust(as.dist(dist_obj), method = 'average')
+          hc5 <- hclust(as.dist(dist_obj), method = 'mcquitty')
+          hc6 <- hclust(as.dist(dist_obj), method = 'median')
+          hc7 <- hclust(as.dist(dist_obj), method = 'centroid')
+          plot(hc, main = " ")
+          plot(hc1, main = " ")
+          plot(hc2, main = " ")
+          plot(hc3, main = " ")
+          plot(hc4, main = " ")
+          plot(hc5, main = " ")
+          plot(hc6, main = " ")
+          plot(hc7, main = " ")
+          mtext(paste("Dendrograms on weighted median values of groups in", grouping_var, "with various agglomeration methods using ceuclide"), side = 3, line = -2, outer = TRUE, cex = 1, font = 2)
+          par(mfrow = c(1,1))
+        } else {
+          message(paste("Skipping plot for", grouping_var, "not enough items to cluster"))
+        }
+      }
     }
     result[[grouping_var]] <- list(distances = distances)
   }
   return(result)
 }
 
-pvaluesceucl <- function(dataset, formula, pvalue.method = "permutation", seed = NULL, min_group_size = 3, num_replicas = 1000, automatic_encoding = FALSE, na_removal = FALSE, grouping_stat = 'mean') {
+
+pvaluesceucl <- function(dataset, formula, pvalue.method = "permutation", seed = NULL, min_group_size = 3, num_replicas = 1000, automatic_encoding = FALSE, na_removal = FALSE, grouping_stat = 'mean', w = NULL) {
   
   if (!is.data.frame(dataset)) {
     stop("The input must be a data frame.")
@@ -302,7 +462,7 @@ pvaluesceucl <- function(dataset, formula, pvalue.method = "permutation", seed =
     grouping_var <- grouping_vars[idx]
     
     # Euclide 
-    euclidean_results <- ceuclide(dataset, as.formula(paste("~", grouping_var)), plot = FALSE, min_group_size = min_group_size, automatic_encoding = automatic_encoding, na_removal = na_removal, grouping_stat = grouping_stat)
+    euclidean_results <- ceuclide(dataset, as.formula(paste("~", grouping_var)), plot = FALSE, min_group_size = min_group_size, automatic_encoding = automatic_encoding, na_removal = na_removal, grouping_stat = grouping_stat, w = w)
     distances <- euclidean_results[[grouping_var]]$distances
     
     n <- nrow(distances)
@@ -327,7 +487,7 @@ pvaluesceucl <- function(dataset, formula, pvalue.method = "permutation", seed =
         permuted_data[[grouping_var]] <- sample(permuted_data[[grouping_var]], replace = FALSE)
         
         permuted_results <- ceuclide(permuted_data,
-                                     as.formula(paste("~", grouping_var)), plot = FALSE, min_group_size = min_group_size, automatic_encoding = automatic_encoding, na_removal = na_removal, grouping_stat = grouping_stat)
+                                     as.formula(paste("~", grouping_var)), plot = FALSE, min_group_size = min_group_size, automatic_encoding = automatic_encoding, na_removal = na_removal, grouping_stat = grouping_stat, w = w)
         
         if (!is.null(permuted_results) && !is.null(permuted_results[[grouping_var]])) {
           null_distances_list[[k]] <- permuted_results[[grouping_var]]$distances
@@ -341,7 +501,7 @@ pvaluesceucl <- function(dataset, formula, pvalue.method = "permutation", seed =
         bootstrap_data <- dataset[bootstrap_sample, ] 
         
         bootstrap_results <- ceuclide(bootstrap_data,
-                                      as.formula(paste("~", grouping_var)), plot = FALSE, min_group_size = min_group_size, automatic_encoding = automatic_encoding, na_removal = na_removal, grouping_stat = grouping_stat)
+                                      as.formula(paste("~", grouping_var)), plot = FALSE, min_group_size = min_group_size, automatic_encoding = automatic_encoding, na_removal = na_removal, grouping_stat = grouping_stat, w = w)
         
         if (!is.null(bootstrap_results) && !is.null(bootstrap_results[[grouping_var]])) {
           null_distances_list[[k]] <- bootstrap_results[[grouping_var]]$distances
