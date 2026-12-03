@@ -51,7 +51,7 @@ According to the option chosen in formula, with "index" the Pearson' R matrix wi
 This function takes a dataframe and a variable or variables (two or more) in input, and returns a matrix or matrices (two or more) with the Pearson correlation or dissimilarity about the factors inside them. You can also select "index" to calculate this statistic between each row.
 }
 \note{
-If "index" is selected with variables, only correlations between rows are calculated. Therefore, this snippet: "cpearson(mtcars, ~am + carb + index)" will print correlations only considering "index". Optionally, rows with NA values can be omitted.
+If "index" is selected with variables, only correlations between rows are calculated. Therefore, this snippet: "cpearson(mtcars, ~am + carb + index)" will print correlations only considering "index". Optionally, rows with NA values can be omitted. If a group is shorter than another, the longer will be trimmed to reach equal length.
 }
 \examples{
 # Example with the CO2 dataset

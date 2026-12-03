@@ -10429,7 +10429,7 @@ generate_report_csorensendice <- function(dataset, formula, pvalue.method = "per
 #' @param wcor vector of weights for each column; if NULL, weights will be equal.
 #' @return According to the option chosen in formula, with "index" the Pearson' R matrix will be printed; instead, by specifying variables, the Pearson correlations matrix or matrices (two or more) between each pair of groups and, optionally, the plot or plots (two or more) will be printed.
 #' @note
-#' If "index" is selected with variables, only correlations between rows are calculated. Therefore, this snippet: "cpearson(mtcars, ~am + carb + index)" will print correlations only considering "index". Optionally, rows with NA values can be omitted. 
+#' If "index" is selected with variables, only correlations between rows are calculated. Therefore, this snippet: "cpearson(mtcars, ~am + carb + index)" will print correlations only considering "index". Optionally, rows with NA values can be omitted. If a group is shorter than another, the longer will be trimmed to reach equal length.
 #' 
 #' @examples
 #' # Example with the CO2 dataset
@@ -10607,6 +10607,9 @@ cpearson <- function(dataset, formula, plot = FALSE, min_group_size = 3, method 
         for (j in 1:n) {
           if (i != j) {
             cols_j <- as.vector(COLS[[j]])
+            idx <- min(length(cols_i), length(cols_j))
+            cols_i <- cols_i[1:idx]
+            cols_j <- cols_j[1:idx]
             corr_ij <- cor(cols_i, cols_j, method = 'pearson')
             if (dissimilarity == TRUE) {
               corr_ij <- 1 - abs(corr_ij)
@@ -10685,7 +10688,7 @@ cpearson <- function(dataset, formula, plot = FALSE, min_group_size = 3, method 
 #' @param wcor vector of weights for each column; if NULL, weights will be equal.
 #' @return According to the option chosen in formula, with "index" the Spearman matrix will be printed; instead, by specifying variables, the Spearman correlations matrix or matrices (two or more) between each pair of groups and, optionally, the plot or plots (two or more) will be printed.
 #' @note
-#' If "index" is selected with variables, only correlations between rows are calculated. Therefore, this snippet: "cspearman(mtcars, ~am + carb + index)" will print correlations only considering "index". Optionally, rows with NA values can be omitted and negative values are transformed in 0. 
+#' If "index" is selected with variables, only correlations between rows are calculated. Therefore, this snippet: "cspearman(mtcars, ~am + carb + index)" will print correlations only considering "index". Optionally, rows with NA values can be omitted and negative values are transformed in 0. If a group is shorter than another, the longer will be trimmed to reach equal length.
 #' 
 #' @examples
 #' # Example with the CO2 dataset
@@ -10861,6 +10864,9 @@ cspearman <- function(dataset, formula, plot = FALSE, min_group_size = 3, method
         for (j in 1:n) {
           if (i != j) {
             cols_j <- as.vector(COLS[[j]])
+            idx <- min(length(cols_i), length(cols_j))
+            cols_i <- cols_i[1:idx]
+            cols_j <- cols_j[1:idx]
             corr_ij <- cor(cols_i, cols_j, method = 'spearman')
             if (dissimilarity == TRUE) {
               corr_ij <- 1 - abs(corr_ij)
@@ -10940,7 +10946,7 @@ cspearman <- function(dataset, formula, plot = FALSE, min_group_size = 3, method
 #' @param wcor vector of weights for each column; if NULL, weights will be equal.
 #' @return According to the option chosen in formula, with "index" the Kendall matrix will be printed; instead, by specifying variables, the Kendall correlations matrix or matrices (two or more) between each pair of groups and, optionally, the plot or plots (two or more) will be printed.
 #' @note
-#' If "index" is selected with variables, only correlations between rows are calculated. Therefore, this snippet: "ckendall(mtcars, ~am + carb + index)" will print correlations only considering "index". Optionally, rows with NA values can be omitted.
+#' If "index" is selected with variables, only correlations between rows are calculated. Therefore, this snippet: "ckendall(mtcars, ~am + carb + index)" will print correlations only considering "index". Optionally, rows with NA values can be omitted. If a group is shorter than another, the longer will be trimmed to reach equal length.
 #' 
 #' @examples
 #' # Example with the CO2 dataset
@@ -11115,6 +11121,9 @@ ckendall <- function(dataset, formula, plot = FALSE, min_group_size = 3, method 
         for (j in 1:n) {
           if (i != j) {
             cols_j <- as.vector(COLS[[j]])
+            idx <- min(length(cols_i), length(cols_j))
+            cols_i <- cols_i[1:idx]
+            cols_j <- cols_j[1:idx]
             corr_ij <- cor(cols_i, cols_j, method = 'kendall')
             if (dissimilarity == TRUE) {
               corr_ij <- 1 - abs(corr_ij)
