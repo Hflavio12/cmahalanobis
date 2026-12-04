@@ -1,6 +1,6 @@
 # cmahalanobis.R
 
-#' @importFrom stats mahalanobis cov var as.formula dist as.dist hclust na.omit pchisq sd pnorm cor pt cov.wt
+#' @importFrom stats mahalanobis cov var as.formula dist as.dist hclust na.omit pchisq sd pnorm cor pt cov.wt as.dendrogram
 #' @importFrom graphics identify par mtext
 #' @importFrom matrixStats sum2 colMedians colSds rowSums2 colMeans2
 #' 
@@ -80,11 +80,12 @@ cmahalanobis <- function(dataset, formula, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -155,7 +156,7 @@ cmahalanobis <- function(dataset, formula, plot = TRUE,
     
     if (plot) {
       hc <- hclust(D2, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using cmahalanobis")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using cmahalanobis")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {
@@ -1010,11 +1011,12 @@ ceuclide <- function(dataset, formula, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -1063,7 +1065,7 @@ ceuclide <- function(dataset, formula, plot = TRUE,
     
     if (plot) {
       hc <- hclust(D2, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using ceuclide")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using ceuclide")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {
@@ -1779,11 +1781,12 @@ cmanhattan <- function(dataset, formula, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -1832,7 +1835,7 @@ cmanhattan <- function(dataset, formula, plot = TRUE,
     
     if (plot) {
       hc <- hclust(D2, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using cmanhattan")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using cmanhattan")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {
@@ -2550,11 +2553,12 @@ cchebyshev <- function(dataset, formula, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -2603,7 +2607,7 @@ cchebyshev <- function(dataset, formula, plot = TRUE,
     
     if (plot) {
       hc <- hclust(D, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using cchebyshev")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using cchebyshev")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {
@@ -3323,11 +3327,12 @@ chamming <- function(dataset, formula, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -3384,7 +3389,7 @@ chamming <- function(dataset, formula, plot = TRUE,
     
     if (plot) {
       hc <- hclust(D2, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using chamming")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using chamming")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {
@@ -4067,7 +4072,7 @@ generate_report_chamming <- function(dataset, formula, pvalue.method = "permutat
 #'  plot = TRUE, 
 #'  grouping_stat = 'Weighted mean', 
 #'  automatic_encoding = TRUE,
-#'  w = c(2.0,3.5,1.5,2.5, 0.5))
+#'  w = c(2.0,3.5,1.5,2.5))
 #' 
 #' @export
 ccanberra <- function(dataset, formula, plot = TRUE, 
@@ -4103,11 +4108,12 @@ ccanberra <- function(dataset, formula, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -4155,7 +4161,7 @@ ccanberra <- function(dataset, formula, plot = TRUE,
     
     if (plot) {
       hc <- hclust(D, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using ccanberra")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using ccanberra")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {
@@ -4876,11 +4882,12 @@ cminkowski <- function(dataset, formula, p = 3, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -4929,7 +4936,7 @@ cminkowski <- function(dataset, formula, p = 3, plot = TRUE,
     
     if (plot) {
       hc <- hclust(D2, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using cminkowski")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using cminkowski")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {
@@ -5647,11 +5654,12 @@ ccosine <- function(dataset, formula, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -5714,7 +5722,7 @@ ccosine <- function(dataset, formula, plot = TRUE,
     
     if (plot) {
       hc <- hclust(D2, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using ccosine")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using ccosine")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {
@@ -6385,14 +6393,14 @@ generate_report_ccosine <- function(dataset, formula, pvalue.method = "permutati
 #'    grouping_stat = 'median', 
 #'    automatic_encoding = TRUE)
 #'
-#' # Example with the airquality dataset
+#' # Example beta and norm r.v.
 #' 
-#' summary(airquality)
-#' 
-#' cbhattacharyya(airquality, ~index, 
-#'    plot = TRUE, 
-#'    na_removal = TRUE, 
-#'    max_index_sample = 40)
+#' set.seed(111)
+#' a <- rnorm(50, mean = 3, sd = 3)
+#' b <- rbeta(50, shape1 = 2, shape2 = 4)
+#' mdat <- matrix(data = c(a,b), nrow = 2)
+#' cbhattacharyya(data.frame(mdat), ~index, 
+#'             plot = FALSE)
 #' 
 #' @export
 cbhattacharyya <- function(dataset, formula, plot = TRUE, 
@@ -6416,11 +6424,12 @@ cbhattacharyya <- function(dataset, formula, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -6497,7 +6506,7 @@ cbhattacharyya <- function(dataset, formula, plot = TRUE,
     
     if (plot) {
       hc <- hclust(D2, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using cbhattacharyya")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using cbhattacharyya")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e){
@@ -7274,11 +7283,12 @@ cjaccard <- function(dataset, formula, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -7347,7 +7357,7 @@ cjaccard <- function(dataset, formula, plot = TRUE,
     
     if (plot) {
       hc <- hclust(D2, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using cjaccard")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using cjaccard")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {
@@ -8056,14 +8066,16 @@ generate_report_cjaccard <- function(dataset, formula, pvalue.method = "permutat
 #'               na_removal = TRUE, 
 #'               automatic_encoding = TRUE)
 #' 
-#' # Example with the airquality dataset
+#' # Example with simulated data
 #' 
-#' summary(airquality)
+#' a <- rnorm(50, mean = 3, sd = 3)
+#' b <- rbeta(50, shape1 = 2, shape2 = 4)
+#' c <- rbinom(50, size = 4, prob = 0.5)
 #' 
-#' chellinger(airquality, ~index, 
-#'    plot = TRUE, 
-#'    na_removal = TRUE, 
-#'    max_index_sample = 40)
+#' mdat <- matrix(data = c(a,b,c), nrow = 3, dimnames = list(c("Gaussian", "Beta", "Binomial")))
+#' 
+#' chellinger(data.frame(mdat), ~index, 
+#'         plot = TRUE)
 #' 
 #' @export
 chellinger <- function(dataset, formula, plot = TRUE, 
@@ -8103,11 +8115,12 @@ chellinger <- function(dataset, formula, plot = TRUE,
   dataset[numerical_idx] <- lapply(dataset[numerical_idx], function(x) ifelse(x < 0, 0, x))
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -8170,7 +8183,7 @@ chellinger <- function(dataset, formula, plot = TRUE,
     
     if (plot) {
       hc <- hclust(D2, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using chellinger")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using chellinger")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {
@@ -8924,11 +8937,12 @@ cbraycurtis <- function(dataset, formula, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -8986,7 +9000,7 @@ cbraycurtis <- function(dataset, formula, plot = TRUE,
     
     if (plot) {
       hc <- hclust(D2, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using cbraycurtis")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using cbraycurtis")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {
@@ -9706,11 +9720,12 @@ csorensendice <- function(dataset, formula, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -9764,7 +9779,7 @@ csorensendice <- function(dataset, formula, plot = TRUE,
     
     if (plot) {
       hc <- hclust(as.dist(D2), method = method)
-      plot(hc, main = "Cluster Dendrogram on index using csorensendice")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using csorensendice")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {

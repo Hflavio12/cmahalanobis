@@ -42,11 +42,12 @@ cjaccard <- function(dataset, formula, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -94,7 +95,7 @@ cjaccard <- function(dataset, formula, plot = TRUE,
     }
     
     distances <- matrix(0, nrow = nrow(data_for_dist), ncol = nrow(data_for_dist))
-
+    
     for (i in (1:(nrow(data_for_dist) - 1))) {
       for (j in ((i + 1):nrow(data_for_dist))) {
         a <- pmax(round(data_for_dist[i, ], tol_in_differences), 0)
@@ -110,12 +111,12 @@ cjaccard <- function(dataset, formula, plot = TRUE,
         distances[j, i] <- distances[i, j]
       }
     }
-
+    
     D2 <- as.dist(distances)
     
     if (plot) {
       hc <- hclust(D2, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using cjaccard")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using cjaccard")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {

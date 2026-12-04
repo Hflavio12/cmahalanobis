@@ -41,11 +41,12 @@ chamming <- function(dataset, formula, plot = TRUE,
   }
   
   if (automatic_encoding == TRUE) {
-    dataset_factors <- sapply(dataset, is.factor)
-    char_cols <- sapply(dataset, is.character)
-    int_cols <- sapply(dataset, is.integer)
-    date_cols <- sapply(dataset, function(x) inherits(x, 'Date'))
-    dataset[dataset_factors] <- lapply(dataset[dataset_factors], as.numeric)
+    encode_cols <- setdiff(names(dataset), grouping_vars)
+    factor_cols <- encode_cols[sapply(dataset[encode_cols], is.factor)]
+    char_cols   <- encode_cols[sapply(dataset[encode_cols], is.character)]
+    int_cols    <- encode_cols[sapply(dataset[encode_cols], is.integer)]
+    date_cols   <- encode_cols[sapply(dataset[encode_cols], function(x) inherits(x, "Date"))]
+    dataset[factor_cols] <- lapply(dataset[factor_cols], function(x) as.numeric(as.factor(x)))
     dataset[char_cols] <- lapply(dataset[char_cols], function(x) as.numeric(as.factor(x)))
     dataset[int_cols] <- lapply(dataset[int_cols], function(x) as.numeric(as.factor(x)))
     dataset[date_cols] <- lapply(dataset[date_cols], function(x) as.numeric(as.factor(x)))
@@ -102,7 +103,7 @@ chamming <- function(dataset, formula, plot = TRUE,
     
     if (plot) {
       hc <- hclust(D2, method = method)
-      plot(hc, main = "Cluster Dendrogram on index using chamming")
+      plot(as.dendrogram(hc), main = "Cluster Dendrogram on index using chamming")
       tryCatch({
         suppressWarnings(x <- identify(hc))
       }, error = function(e) {
@@ -436,6 +437,7 @@ chamming <- function(dataset, formula, plot = TRUE,
   }
   return(result)
 }
+
 
 pvalueschamm <- function(dataset, formula, pvalue.method = "permutation", seed = NULL, min_group_size = 3, num_replicas = 1000, automatic_encoding = FALSE, na_removal = FALSE, grouping_stat = 'median', w = NULL, tol_in_differences = 0) {
   

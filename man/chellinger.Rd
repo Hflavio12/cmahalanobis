@@ -59,13 +59,15 @@ chellinger(CO2, ~Plant,
               na_removal = TRUE, 
               automatic_encoding = TRUE)
 
-# Example with the airquality dataset
+# Example with simulated data
 
-summary(airquality)
+a <- rnorm(50, mean = 3, sd = 3)
+b <- rbeta(50, shape1 = 2, shape2 = 4)
+c <- rbinom(50, size = 4, prob = 0.5)
 
-chellinger(airquality, ~index, 
-   plot = TRUE, 
-   na_removal = TRUE, 
-   max_index_sample = 40)
+mdat <- matrix(data = c(a,b,c), nrow = 3, dimnames = list(c("Gaussian", "Beta", "Binomial")))
+
+chellinger(data.frame(mdat), ~index, 
+        plot = TRUE)
 
 }

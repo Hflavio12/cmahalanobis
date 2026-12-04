@@ -71,6 +71,6 @@ ccanberra(airquality, ~index,
  plot = TRUE, 
  grouping_stat = 'Weighted mean', 
  automatic_encoding = TRUE,
- w = c(2.0,3.5,1.5,2.5, 0.5))
+ w = c(2.0,3.5,1.5,2.5))
 
 }

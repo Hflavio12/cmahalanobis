@@ -57,13 +57,13 @@ cbhattacharyya(CO2, ~Plant,
    grouping_stat = 'median', 
    automatic_encoding = TRUE)
 
-# Example with the airquality dataset
+# Example beta and norm r.v.
 
-summary(airquality)
-
-cbhattacharyya(airquality, ~index, 
-   plot = TRUE, 
-   na_removal = TRUE, 
-   max_index_sample = 40)
+set.seed(111)
+a <- rnorm(50, mean = 3, sd = 3)
+b <- rbeta(50, shape1 = 2, shape2 = 4)
+mdat <- matrix(data = c(a,b), nrow = 2)
+cbhattacharyya(data.frame(mdat), ~index, 
+            plot = FALSE)
 
 }
